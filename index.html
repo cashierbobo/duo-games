@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>雙人對戰小遊戲</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;900&display=swap">
+
+<!-- 共用樣式 -->
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/menu.css">
+<link rel="stylesheet" href="css/play.css">
+<link rel="stylesheet" href="css/board.css">
+
+<!-- 各遊戲自己的樣式（反應對決只用共用樣式，所以沒有） -->
+<link rel="stylesheet" href="games/tug/tug.css">
+<link rel="stylesheet" href="games/math/math.css">
+<link rel="stylesheet" href="games/hockey/hockey.css">
+<link rel="stylesheet" href="games/four/four.css">
+<link rel="stylesheet" href="games/gomoku/gomoku.css">
+<link rel="stylesheet" href="games/othello/othello.css">
+<link rel="stylesheet" href="games/dots/dots.css">
+<link rel="stylesheet" href="games/banqi/banqi.css">
+<link rel="stylesheet" href="games/memory/memory.css">
+<link rel="stylesheet" href="games/guess/guess.css">
+</head>
+<body>
+
+<!-- 選單畫面：遊戲卡片由 js/menu.js 依照註冊的遊戲自動產生 -->
+<main id="menu">
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>雙人對戰</h1>
+      <p>同一支手機或同一台電腦，兩個人就能對打。不用連線、不用下載，下課十分鐘剛好玩好幾局。</p>
+    </div>
+    <svg class="hero" viewBox="0 0 360 180" role="img" aria-label="紅色和藍色兩個圓滾滾的角色面對面，中間寫著 VS">
+      <defs><clipPath id="cR"><circle cx="92" cy="96" r="60"/></clipPath></defs>
+      <ellipse cx="92" cy="166" rx="58" ry="8" fill="#000" opacity=".16"/>
+      <ellipse cx="268" cy="166" rx="58" ry="8" fill="#000" opacity=".16"/>
+      <g>
+        <ellipse cx="70" cy="155" rx="16" ry="9" fill="#9e2326"/><ellipse cx="114" cy="155" rx="16" ry="9" fill="#9e2326"/>
+        <circle cx="92" cy="96" r="60" fill="#b42a2d"/>
+        <g clip-path="url(#cR)"><circle cx="101" cy="86" r="58" fill="#e5383b"/></g>
+        <path d="M83 47A50 50 0 0 1 121 55" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".5"/>
+        <ellipse cx="104" cy="88" rx="11" ry="13" fill="#fff"/><ellipse cx="132" cy="88" rx="11" ry="13" fill="#fff"/>
+        <circle cx="109" cy="91" r="6" fill="#1b1712"/><circle cx="137" cy="91" r="6" fill="#1b1712"/>
+        <path d="M92 69l22 7M124 76l21-8" stroke="#1b1712" stroke-width="5" stroke-linecap="round"/>
+        <path d="M110 116q13 9 26 0" stroke="#1b1712" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="78" cy="112" rx="8" ry="5" fill="#ff8d8f" opacity=".7"/>
+      </g>
+      <g transform="translate(360 0) scale(-1 1)">
+        <ellipse cx="70" cy="155" rx="16" ry="9" fill="#123f86"/><ellipse cx="114" cy="155" rx="16" ry="9" fill="#123f86"/>
+        <circle cx="92" cy="96" r="60" fill="#1650ad"/>
+        <g clip-path="url(#cR)"><circle cx="101" cy="86" r="58" fill="#1f6fe0"/></g>
+        <path d="M83 47A50 50 0 0 1 121 55" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".5"/>
+        <ellipse cx="104" cy="88" rx="11" ry="13" fill="#fff"/><ellipse cx="132" cy="88" rx="11" ry="13" fill="#fff"/>
+        <circle cx="109" cy="91" r="6" fill="#1b1712"/><circle cx="137" cy="91" r="6" fill="#1b1712"/>
+        <path d="M92 69l22 7M124 76l21-8" stroke="#1b1712" stroke-width="5" stroke-linecap="round"/>
+        <path d="M112 118q12-7 24 0" stroke="#1b1712" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="78" cy="112" rx="8" ry="5" fill="#8db8ff" opacity=".7"/>
+      </g>
+      <path d="M180 50V36M180 134v14M152 68l-10-8M208 68l10-8M152 116l-10 8M208 116l10 8" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="180" cy="92" r="28" fill="currentColor"/>
+      <text x="180" y="102" text-anchor="middle" font-family="Noto Sans TC,system-ui,sans-serif" font-weight="900" font-size="27" style="fill:var(--bg)">VS</text>
+    </svg>
+  </header>
+
+  <div class="tally">
+    <label class="pl r"><input id="n0" maxlength="8" value="紅方" aria-label="紅方名字" autocomplete="off"><b id="t0">0</b></label>
+    <span class="vs" aria-hidden="true">:</span>
+    <label class="pl b"><b id="t1">0</b><input id="n1" maxlength="8" value="藍方" aria-label="藍方名字" autocomplete="off"></label>
+  </div>
+  <p class="hint">點名字可以改成你們的名字・總比分會累計所有遊戲</p>
+
+  <!-- 遊戲依照自己的 group 放進對應的區塊 -->
+  <h2 class="sec">比手速</h2>
+  <section class="games" data-group="fast" aria-label="比手速的遊戲"></section>
+  <h2 class="sec">動腦・輪流下</h2>
+  <section class="games" data-group="turn" aria-label="輪流下的遊戲"></section>
+
+  <div class="foot">
+    <button class="btn" id="snd" aria-pressed="false">音效：關</button>
+    <button class="btn" id="fs">全螢幕</button>
+    <button class="btn" id="reset">比分歸零</button>
+  </div>
+  <ul class="tips">
+    <li>手機：平放在桌上，兩人面對面坐，各自控制靠近自己的那半邊螢幕。</li>
+    <li>電腦：紅方用鍵盤左邊（A、S、WASD），藍方用右邊（K、L、方向鍵）。</li>
+    <li>音效預設關閉，在教室玩也不會吵到別人；遊戲中可以按暫停鍵或 Esc。</li>
+  </ul>
+</div>
+</main>
+
+<!-- 遊戲畫面：開始遊戲時由該遊戲的 make() 把內容畫進來 -->
+<div id="play" hidden></div>
+
+<!-- 1. 核心：順序不能換，後面的檔案會用到前面的 -->
+<script src="js/core/state.js"></script>
+<script src="js/core/util.js"></script>
+<script src="js/core/sound.js"></script>
+<script src="js/core/loop.js"></script>
+<script src="js/core/ui.js"></script>
+<script src="js/core/flow.js"></script>
+<script src="js/core/board.js"></script>
+
+<!-- 2. 遊戲：每個檔案會用 Duo.addGame() 把自己註冊進來，選單照這裡的順序排 -->
+<script src="games/reaction/reaction.js"></script>
+<script src="games/tug/tug.js"></script>
+<script src="games/math/math.js"></script>
+<script src="games/hockey/hockey.js"></script>
+<script src="games/four/four.js"></script>
+<script src="games/gomoku/gomoku.js"></script>
+<script src="games/othello/othello.js"></script>
+<script src="games/dots/dots.js"></script>
+<script src="games/banqi/banqi.js"></script>
+<script src="games/memory/memory.js"></script>
+<script src="games/guess/guess.js"></script>
+
+<!-- 3. 選單與程式進入點 -->
+<script src="js/menu.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
