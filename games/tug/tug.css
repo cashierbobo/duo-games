@@ -1,0 +1,4 @@
+/* 拔河狂點：中間的繩子與點擊次數 */
+.rope{min-height:24px;min-width:24px;background:repeating-linear-gradient(45deg,#d6a865 0 7px,#a9773a 7px 14px)}
+.knot{width:36px;height:36px;border-radius:50%;background:#fff;border:4px solid var(--night)}
+.count{font:900 clamp(40px,10vmin,96px)/1 var(--f);opacity:.4}

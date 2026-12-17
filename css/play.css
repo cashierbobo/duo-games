@@ -1,0 +1,53 @@
+/* 遊戲畫面共用：分割畫面、暫停鍵、分數文字、結算與暫停視窗 */
+#play{position:fixed;inset:0;z-index:5;background:var(--night);color:#fff;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+html.playing,html.playing body{overflow:hidden}
+
+/* 分割畫面：直拿時紅方在下、藍方在上；橫拿時紅方在左、藍方在右 */
+.split{position:absolute;inset:0;display:flex;flex-direction:column}
+.half{flex:1 1 0;position:relative;overflow:hidden;transition:background-color .15s,flex-grow .08s linear}
+.half.r{background:var(--red)}.half.b{background:var(--blue)}
+.split>.b{order:0}.split>.mid{order:1}.split>.r{order:2}
+.inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:16px;text-align:center}
+/* 手機直拿時，上半邊的字轉 180 度給對面的人看 */
+@media (orientation:portrait) and (pointer:coarse){.split>.b>.inner{transform:rotate(180deg)}}
+@media (orientation:landscape){.split{flex-direction:row}.split>.r{order:0}.split>.b{order:2}}
+.mid{flex:none;position:relative;z-index:2;min-height:6px;min-width:6px;background:var(--night);display:flex;align-items:center;justify-content:center}
+
+/* 暫停鍵 */
+.pause{position:absolute;z-index:4;left:10px;top:50%;transform:translateY(-50%);width:44px;height:44px;padding:0;border-radius:50%;border:3px solid var(--night);background:#fff;color:var(--night);display:grid;place-items:center}
+@media (orientation:landscape){.pause{left:50%;top:10px;transform:translateX(-50%)}}
+.pause.corner{left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));transform:none}
+
+/* 分數與提示文字 */
+.score{font:900 clamp(52px,13vmin,120px)/1 var(--f)}
+.msg{font:900 clamp(30px,8vmin,64px)/1.1 var(--f)}
+.sub{font-size:clamp(16px,3.4vmin,22px);min-height:1.5em;opacity:.92}
+.inner .kbd{font-size:14px;opacity:.75;margin-top:4px}
+
+/* 半邊的狀態（data-m）：wait 等待、go 可以點、ok 準備好、good 得分、bad 失分 */
+.half[data-m=wait]{background:#2b2620}
+.half[data-m=go]{background:var(--yel);color:var(--night)}
+.half.r[data-m=wait],.half.r[data-m=go]{box-shadow:inset 0 0 0 10px var(--red)}
+.half.b[data-m=wait],.half.b[data-m=go]{box-shadow:inset 0 0 0 10px var(--blue)}
+.half.r[data-m=bad]{background:#7a2123}.half.b[data-m=bad]{background:#163a70}
+.half[data-m=ok] .msg{opacity:.8}
+.half[data-m=good] .msg,.half[data-m=good] .score{animation:pop .4s}
+@keyframes pop{0%{transform:scale(.6)}65%{transform:scale(1.15)}100%{transform:scale(1)}}
+
+/* 結算畫面 */
+.result{position:absolute;inset:0;z-index:10;animation:fade .3s}
+@keyframes fade{from{opacity:0}}
+.result .half.lost{background:#2b2620}.result .half.draw{background:#3d362d}
+.result .big{font:900 clamp(40px,10vmin,84px)/1.05 var(--f)}
+.result .mid{padding:12px;gap:10px;flex-wrap:wrap}
+@media (orientation:landscape){.result .mid{flex-direction:column;padding:14px}}
+.result .mid small{flex-basis:100%;text-align:center;font-size:14px;opacity:.8}
+@media (orientation:landscape){.result .mid small{flex-basis:auto;max-width:9em}}
+.result.lock .mid{opacity:.45;pointer-events:none}
+
+/* 遊戲內按鈕與暫停視窗 */
+.gb{min-height:48px;padding:10px 22px;border-radius:999px;border:3px solid var(--night);background:#fff;color:var(--night);font:900 18px/1 var(--f)}
+.gb.pri{background:var(--yel)}
+.modal{position:absolute;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:rgba(15,11,5,.75)}
+.modal .box{display:grid;gap:12px;width:min(100%,300px);padding:24px;border-radius:22px;background:#fffaf0;color:var(--night);border:3px solid var(--night);text-align:center}
+.modal h2{margin:0 0 4px;font:900 30px/1.1 var(--f)}

@@ -1,0 +1,12 @@
+/* 數學快答：算式、對／錯按鈕、中間的倒數條 */
+.eq{font:900 clamp(32px,8.5vmin,72px)/1.1 var(--f);white-space:nowrap;margin:4px 0}
+.ans{display:flex;gap:12px;margin-top:10px;width:min(100%,440px)}
+.ans button{flex:1;min-height:clamp(64px,13vmin,112px);border-radius:18px;border:3px solid var(--night);background:#fff;color:var(--night);font:900 clamp(26px,6.5vmin,46px)/1 var(--f);box-shadow:0 6px 0 var(--night);touch-action:none}
+.ans button:active{transform:translateY(5px);box-shadow:0 1px 0 var(--night)}
+.ans i{font-style:normal;font-size:14px;margin-left:8px;opacity:.55;vertical-align:middle}
+.half[data-m=bad] .ans button{opacity:.4}
+.waiting .ans{visibility:hidden}
+
+.timer{min-height:12px;min-width:12px}
+.bar{position:absolute;left:0;top:0;bottom:0;width:calc(var(--t,0)*100%);background:var(--yel)}
+@media (orientation:landscape){.bar{top:auto;right:0;width:auto;height:calc(var(--t,0)*100%)}}

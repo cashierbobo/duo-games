@@ -1,0 +1,11 @@
+/* 點格棋：紙張、點、線、圍到的格子 */
+.paper{fill:#fffaf0}
+.dd circle{fill:#1b1712}
+.dt line{stroke-linecap:round}
+.dt .e{stroke:rgba(27,23,18,.16);stroke-width:.06;stroke-dasharray:.04 .11}   /* 還沒畫的線（虛線） */
+.dt .r{stroke:var(--red);stroke-width:.12}
+.dt .b{stroke:var(--blue);stroke-width:.12}
+.dt .lt{stroke-width:.19}                                                     /* 最後畫的那條 */
+.dt .hov{stroke:rgba(27,23,18,.35);stroke-width:.12}                          /* 滑鼠指著的那條 */
+.dt .f0{fill:var(--red);opacity:.85}
+.dt .f1{fill:var(--blue);opacity:.85}

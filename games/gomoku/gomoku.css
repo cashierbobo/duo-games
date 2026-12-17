@@ -1,0 +1,6 @@
+/* 五子棋：木頭棋盤、格線、預覽棋子、連線高亮 */
+.wood{fill:#e3b36a}
+.gl path{stroke:#6b4a1f;stroke-width:.05}
+.gl circle{fill:#6b4a1f}
+.go .gh{opacity:.5;pointer-events:none}
+.go .w{stroke:#fff;stroke-width:.12}

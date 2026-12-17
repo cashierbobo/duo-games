@@ -1,0 +1,16 @@
+/* 終極密碼：範圍大字、輸入框、數字鍵盤；沒輪到的那一半變暗 */
+.gr{font:900 clamp(36px,10vmin,80px)/1 var(--f);white-space:nowrap}
+.gs{font-size:clamp(16px,3.6vmin,22px);min-height:1.5em}
+.gt{font:900 clamp(28px,7vmin,52px)/1.2 var(--f);min-width:3.4ch;min-height:1.2em;border-bottom:4px solid currentColor}
+.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+.pad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;width:min(100%,460px);margin-top:8px}
+.pad button{min-height:clamp(46px,9vmin,64px);padding:0;border-radius:12px;border:3px solid var(--night);background:#fff;color:var(--night);font:900 clamp(20px,4.6vmin,30px)/1 var(--f);box-shadow:0 4px 0 var(--night);touch-action:none}
+.pad button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--night)}
+.pad button[data-k="猜"]{background:var(--yel)}
+
+.half[data-m=idle]{background:#2b2620}
+.half.r[data-m=idle]{box-shadow:inset 0 0 0 10px var(--red)}
+.half.b[data-m=idle]{box-shadow:inset 0 0 0 10px var(--blue)}
+.half[data-m=idle] .pad{opacity:.25;pointer-events:none}

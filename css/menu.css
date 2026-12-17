@@ -1,0 +1,38 @@
+/* 選單畫面 */
+#menu{min-height:100%;padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.wrap{max-width:1080px;margin:0 auto}
+
+.top{display:grid;gap:4px;align-items:center}
+@media(min-width:640px){.top{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px}}
+h1{font:900 clamp(38px,7vw,52px)/1.05 var(--f);margin:6px 0 10px}
+.top p{margin:0;font-size:17px;max-width:24em}
+.hero{display:block;width:100%;height:auto;max-height:250px;color:var(--ink)}
+
+/* 名字與總比分 */
+.tally{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:16px 0 6px}
+.pl{display:flex;align-items:center;gap:6px;background:var(--card);border:2.5px solid var(--edge);border-radius:999px;padding:4px;box-shadow:3px 3px 0 var(--edge)}
+.pl input{width:5.5em;border:0;background:none;color:var(--ink);font:900 17px var(--f);padding:6px 4px;text-align:center;border-radius:999px}
+.pl b{display:grid;place-items:center;min-width:46px;height:40px;padding:0 10px;border-radius:999px;color:#fff;font:900 22px/1 var(--f)}
+.pl.r b{background:var(--red)}.pl.b b{background:var(--blue)}
+.vs{font:900 24px var(--f)}
+.hint{text-align:center;font-size:14px;margin:6px 0 20px;opacity:.8}
+
+/* 遊戲分區標題與卡片 */
+.sec{font:900 22px/1.2 var(--f);margin:28px 0 12px}
+.sec:first-of-type{margin-top:8px}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+.card{display:flex;gap:14px;align-items:center;text-align:left;background:var(--card);border:2.5px solid var(--edge);border-radius:18px;padding:12px 14px;box-shadow:4px 4px 0 var(--edge);transition:transform .1s,box-shadow .1s}
+.card:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--edge)}
+@media(hover:hover){.card:hover{transform:translate(-1px,-1px);box-shadow:6px 6px 0 var(--edge)}}
+.ico{flex:none;width:64px;height:64px;border-radius:14px;background:var(--yel);border:2px solid var(--edge);display:grid;place-items:center}
+.ico svg{width:52px;height:52px}
+.txt{display:grid;gap:2px}
+.txt b{font:900 20px/1.2 var(--f)}
+.txt span{font-size:15px;line-height:1.45}
+.txt em{font-style:normal;font-weight:900;font-size:13px;opacity:.7}
+
+/* 底部按鈕與說明 */
+.foot{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.btn{min-height:44px;padding:8px 18px;border-radius:999px;border:2.5px solid var(--edge);background:var(--card);font-weight:900;box-shadow:3px 3px 0 var(--edge)}
+.tips{margin:18px 0 0;padding-left:1.2em;font-size:15px;max-width:62em}
+.tips li{margin:4px 0}

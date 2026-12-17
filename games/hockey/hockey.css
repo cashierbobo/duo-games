@@ -1,0 +1,3 @@
+/* 空氣曲棍球：整個畫面是一張 canvas */
+.rink{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hkhelp{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:13px;opacity:.7;pointer-events:none}

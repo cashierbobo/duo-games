@@ -1,0 +1,25 @@
+/* 主題色、字型與全站共用設定 */
+:root{
+  --f:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --red:#e5383b;--blue:#1f6fe0;--yel:#ffd23f;--night:#1b1712;
+  --bg:#ffd23f;--ink:#1b1712;--card:#fffaf0;--edge:#1b1712;
+  color-scheme:light;
+}
+/* 深色模式：同樣的配色換成夜晚版本 */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]){--bg:#2a2110;--ink:#fff4d8;--card:#3b2f18;--edge:#0d0a04;color-scheme:dark}
+}
+:root[data-theme=dark]{--bg:#2a2110;--ink:#fff4d8;--card:#3b2f18;--edge:#0d0a04;color-scheme:dark}
+
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 var(--f);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+[hidden]{display:none!important}
+
+/* 鍵盤提示只在有滑鼠的裝置（電腦）顯示 */
+.kbd{display:none}
+@media (hover:hover) and (pointer:fine){.kbd{display:revert}}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

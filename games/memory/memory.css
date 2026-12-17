@@ -1,0 +1,13 @@
+/* 記憶翻牌：直拿 4×5、橫拿 5×4 的牌，配對成功的牌加上玩家顏色的框 */
+.mmw{width:min(94vw,520px,calc((100vh - 150px)*.8));width:min(94vw,520px,calc((100dvh - 150px)*.8))}
+.mm{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(6px,1.6vmin,12px)}
+@media (orientation:landscape){
+  .mmw{width:min(94vw,760px,calc((100vh - 150px)*1.25));width:min(94vw,760px,calc((100dvh - 150px)*1.25))}
+  .mm{grid-template-columns:repeat(5,1fr)}
+}
+.mc{position:relative;aspect-ratio:1;padding:0;border-radius:14px;border:3px solid #000;background:radial-gradient(circle,rgba(27,23,18,.18) 2px,transparent 2.6px) 0 0/14px 14px,var(--yel);box-shadow:0 5px 0 #a8861f}
+.mc .face{position:absolute;inset:0;display:grid;place-items:center;border-radius:11px;background:#fffaf0;opacity:0}
+.mc.open .face{opacity:1;animation:pop .25s}
+.mc .face svg{width:66%;height:66%}
+.mc.got.r{border-color:var(--red);box-shadow:0 0 0 3px var(--red)}
+.mc.got.b{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue)}

@@ -1,0 +1,24 @@
+/* 暗棋：木頭棋盤（直拿 4×8、橫拿 8×4）、圓形棋子、選取與可走位置 */
+.bqw{width:min(92vw,calc((100vh - 210px)/2));width:min(92vw,calc((100dvh - 210px)/2))}
+.bq{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(8,1fr);aspect-ratio:1/2;padding:5px;background:#d9a75f;border:4px solid #000;border-radius:14px;cursor:pointer}
+/* 每格用 --l（長邊）和 --s（短邊）決定位置，橫拿時兩個互換 */
+.bq>div{grid-row:var(--l);grid-column:var(--s);position:relative;border:1px solid rgba(90,55,20,.35)}
+@media (orientation:landscape){
+  .bqw{width:min(96vw,780px,calc((100vh - 210px)*2));width:min(96vw,780px,calc((100dvh - 210px)*2))}
+  .bq{grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(4,1fr);aspect-ratio:2/1}
+  .bq>div{grid-row:var(--s);grid-column:var(--l)}
+}
+
+/* 棋子 */
+.pc{position:absolute;inset:7%;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 36% 30%,#fdebc4,#eac27c 60%,#c08a45);box-shadow:0 3px 0 #7a5326;font:900 clamp(16px,6.5vmin,36px)/1 "Noto Serif TC","Songti TC","PMingLiU",serif}
+.pc.down{background:radial-gradient(circle at 36% 30%,#cf9a55,#a8722f 70%);box-shadow:0 3px 0 #6b4519,inset 0 0 0 4px rgba(255,235,200,.25)}
+.pc span{display:grid;place-items:center;width:80%;aspect-ratio:1;border-radius:50%;border:2px solid currentColor}
+.pc.red{color:#c8102e}.pc.blk{color:#1b1712}
+/* 手機直拿時，上方玩家的棋子字轉 180 度 */
+@media (orientation:portrait) and (pointer:coarse){.pc.o1 span{transform:rotate(180deg)}}
+
+/* 選取、最後一步、可以走（小白點）、可以吃（白圈） */
+.bq>.sel .pc{box-shadow:0 0 0 4px #fff,0 3px 0 #7a5326}
+.bq>.last{background:rgba(255,255,255,.22)}
+.bq>.tg::after{content:"";position:absolute;inset:38%;border-radius:50%;background:rgba(255,255,255,.85)}
+.bq>.tg.cap::after{inset:3%;background:none;border:4px solid #fff}
