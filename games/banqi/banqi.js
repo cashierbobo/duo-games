@@ -18,9 +18,128 @@
   const neighbors=i=>{const o=[];if(Lx(i)>0)o.push(i-4);if(Lx(i)<7)o.push(i+4);if(Sx(i)>0)o.push(i-1);if(Sx(i)<3)o.push(i+1);return o};
   const canEat=(a,d)=>a.k==='P'&&d.k==='K'?true:a.k==='K'&&d.k==='P'?false:RANK[a.k]>=RANK[d.k];
 
+  // 盤面 b 上，第 i 格的棋可以走到／吃到哪些格子
+  function targetsOn(b,i){
+    const a=b[i],out=[];
+    for(const j of neighbors(i)){
+      const d=b[j];
+      if(!d)out.push(j);                                                  // 走到空格
+      else if(a.k!=='C'&&d.up&&d.c!==a.c&&canEat(a,d))out.push(j);       // 吃相鄰的棋
+    }
+    if(a.k==='C'){                                                        // 炮：隔一顆吃
+      for(const[dl,ds]of[[1,0],[-1,0],[0,1],[0,-1]]){
+        let l=Lx(i)+dl,s=Sx(i)+ds,screen=false;
+        while(l>=0&&l<8&&s>=0&&s<4){
+          const d=b[l*4+s];
+          if(d){
+            if(!screen)screen=true;
+            else{if(d.up&&d.c!==a.c)out.push(l*4+s);break}
+          }
+          l+=dl;s+=ds;
+        }
+      }
+    }
+    return out;
+  }
+
+  /* ---------- 電腦：每個動作打分數，挑最高分 ---------- */
+  const VAL={K:50,A:25,E:12,R:8,H:5,C:15,P:3};   // 棋子價值（炮在暗棋裡很強）
+  // 盤面 b 上，顏色 c 的棋子有多少價值正被對方威脅（下一步可能被吃）
+  function threatened(b,c){
+    const hit=new Set();
+    b.forEach((x,i)=>{if(x&&x.up&&x.c===1-c)for(const j of targetsOn(b,i))if(b[j]&&b[j].c===c)hit.add(j)});
+    let s=0;hit.forEach(j=>s+=VAL[b[j].k]);
+    return s;
+  }
+  // 追擊：顏色 c 的每顆棋，離「它吃得掉的最近敵人」多遠（越近分數越高）
+  function chase(b,c){
+    let s=0;
+    b.forEach((x,i)=>{
+      if(!x||!x.up||x.c!==c||x.k==='C')return;
+      let best=99;
+      b.forEach((y,j)=>{if(y&&y.up&&y.c!==c&&canEat(x,y))best=Math.min(best,Math.abs(Lx(i)-Lx(j))+Math.abs(Sx(i)-Sx(j)))});
+      if(best<99)s-=best;
+    });
+    return s;
+  }
+  /*
+   * 分數 = 吃到的棋子價值 − 走完後自己被威脅的價值 + 走完後能威脅對方的價值（小一點）+ 追擊
+   * 所以電腦會：吃對方的棋、把被威脅的棋逃開、不送死、去追可以吃的棋。
+   * 翻棋的結果不知道，給一個固定的小分數。剛走過來又走回去的扣分，避免來回空轉。
+   */
+  const lastMove=[null,null];
+
+  /*
+   * 殘局（棋子全部翻開後）：往後多看幾步（負極大值搜尋 + α-β 剪枝），
+   * 才會「包圍」對方的棋，不然一顆棋逃來逃去就會拖成和棋。
+   */
+  const movesOf=(b,c)=>{const out=[];b.forEach((x,i)=>{if(x&&x.up&&x.c===c)for(const j of targetsOn(b,i))out.push([i,j])});return out};
+  const material=(b,c)=>{let s=0;for(const x of b)if(x)s+=x.c===c?VAL[x.k]:-VAL[x.k];return s};
+  // c 準備要走：棋子價值差 + 這一步能吃到的 + 追擊
+  const leaf=(b,c)=>material(b,c)+threatened(b,1-c)*.5+(chase(b,c)-chase(b,1-c))*.3;
+  function search(b,d,c,alpha,beta){
+    if(!b.some(x=>x&&x.c===c))return-1000-d;        // c 的棋被吃光了
+    const mv=movesOf(b,c);
+    if(!mv.length)return-1000-d;                     // c 沒棋可走
+    if(d===0)return leaf(b,c);
+    mv.sort((u,w)=>(b[w[1]]?VAL[b[w[1]].k]:0)-(b[u[1]]?VAL[b[u[1]].k]:0));   // 先試吃子
+    let best=-Infinity;
+    for(const[i,j]of mv){
+      const nb=b.slice();nb[j]=nb[i];nb[i]=null;
+      const v=-search(nb,d-1,1-c,-beta,-alpha);
+      if(v>best)best=v;
+      if(v>alpha)alpha=v;
+      if(alpha>=beta)break;
+    }
+    return best;
+  }
+  function endgame(b,c,p,lv){
+    let best=-Infinity,pick=null;
+    for(const[i,j]of movesOf(b,c)){
+      const nb=b.slice();nb[j]=nb[i];nb[i]=null;
+      const back=lastMove[p]&&lastMove[p][0]===j&&lastMove[p][1]===i?.8:0;
+      const v=-search(nb,lv+1,1-c,-Infinity,Infinity)-back+Math.random()*.3;
+      if(v>best){best=v;pick={flip:-1,from:i,to:j}}
+    }
+    return pick;
+  }
+
+  function aiAction(st,p){
+    const lv=Duo.level(),c=st.col[p],b=st.b;
+    const downs=b.map((x,i)=>x&&!x.up?i:-1).filter(i=>i>=0);
+    if(c<0)return{flip:Duo.pick(downs)};             // 還沒決定顏色：只能翻
+    if(!downs.length&&lv>0){                          // 普通、困難：殘局多看幾步
+      const a=endgame(b,c,p,lv);
+      lastMove[p]=[a.from,a.to];
+      return a;
+    }
+    const acts=[],base=threatened(b,c),ch=chase(b,c)*.3;
+    downs.forEach(i=>acts.push({a:{flip:i},s:1.2-base*.9+ch}));
+    b.forEach((x,i)=>{
+      if(!x||!x.up||x.c!==c)return;
+      for(const j of targetsOn(b,i)){
+        const nb=b.slice(),d=nb[j];
+        nb[j]=x;nb[i]=null;
+        const back=lastMove[p]&&lastMove[p][0]===j&&lastMove[p][1]===i?.8:0;
+        acts.push({a:{flip:-1,from:i,to:j},s:(d?VAL[d.k]*1.1:0)-threatened(nb,c)*.9+threatened(nb,1-c)*.25+chase(nb,c)*.3-back});
+      }
+    });
+    let a;
+    if(lv===0&&Math.random()<.4)a=Duo.pick(acts).a;
+    else{
+      const noise=[3,1.5,.4][lv];
+      acts.forEach(o=>o.s+=Math.random()*noise);
+      acts.sort((x,y)=>y.s-x.s);
+      a=acts[0].a;
+    }
+    lastMove[p]=a.flip>=0?null:[a.from,a.to];
+    return a;
+  }
+
   Duo.addGame({
     id:'banqi',
     group:'turn',
+    vsComputer:true,
     name:'暗棋',
     desc:'翻棋、移動、吃子，大吃小、兵能吃帥，吃光對方就贏。',
     tag:'台灣常見規則・可以悔棋',
@@ -36,7 +155,7 @@
        */
       let st={b:shuffle(pieces),turn:whoFirst('banqi'),col:[-1,-1],idle:0,last:-1,note:''};
       let sel=-1;   // 目前選中的棋（不存進悔棋紀錄）
-      const hist=[];
+      const hist=[],ai=Duo.aiTimer();
 
       // 手機直拿時棋盤是直的 4×8，橫拿時是橫的 8×4（CSS 用 --l、--s 排位置）
       const ui=shell(el,
@@ -46,30 +165,7 @@
 
       const owner=x=>st.col[0]===x.c?0:st.col[1]===x.c?1:-1;
       const left=c=>st.b.filter(x=>x&&x.c===c).length;
-
-      // 第 i 格的棋可以走到／吃到哪些格子
-      function targets(i){
-        const a=st.b[i],out=[];
-        for(const j of neighbors(i)){
-          const d=st.b[j];
-          if(!d)out.push(j);                                                  // 走到空格
-          else if(a.k!=='C'&&d.up&&d.c!==a.c&&canEat(a,d))out.push(j);       // 吃相鄰的棋
-        }
-        if(a.k==='C'){                                                        // 炮：隔一顆吃
-          for(const[dl,ds]of[[1,0],[-1,0],[0,1],[0,-1]]){
-            let l=Lx(i)+dl,s=Sx(i)+ds,screen=false;
-            while(l>=0&&l<8&&s>=0&&s<4){
-              const d=st.b[l*4+s];
-              if(d){
-                if(!screen)screen=true;
-                else{if(d.up&&d.c!==a.c)out.push(l*4+s);break}
-              }
-              l+=dl;s+=ds;
-            }
-          }
-        }
-        return out;
-      }
+      const targets=i=>targetsOn(st.b,i);
       // 玩家 p 還有沒有可以做的事
       const canAct=p=>st.b.some(x=>x&&!x.up)||st.b.some((x,i)=>x&&x.up&&owner(x)===p&&targets(i).length);
 
@@ -83,7 +179,18 @@
         });
         const p=st.turn,cc=st.col[p];
         ui.banner(turnTxt(p,cc<0?'・翻一顆決定顏色':`・執${cc?'黑':'紅'}（剩 ${left(cc)} 顆）`)+(st.note?`<small>${st.note}</small>`:''));
-        ui.undo.disabled=!hist.length;
+        ui.undo.disabled=!hist.length||Duo.bothAI();
+      }
+
+      function maybeAI(){
+        if(g.over||!Duo.isAI(st.turn))return;
+        ai.schedule(()=>{
+          const a=aiAction(st,st.turn);
+          if(a.flip>=0){act(a);return}
+          // 先「選起來」給大家看一下，再走
+          sel=a.from;render();
+          ai.schedule(()=>act(a),.35);
+        });
       }
 
       // a = {flip:格子} 或 {flip:-1, from, to}
@@ -105,12 +212,12 @@
         if(st.col[o]>=0&&!left(st.col[o])){render();ui.banner(winTxt(p,'吃光對方的棋！'));finish(p,1.4);return}
         if(!canAct(o)){render();ui.banner(winTxt(p,'獲勝，對方沒棋可走'));finish(p,1.4);return}
         if(st.idle>=50){render();ui.banner('連續 50 步沒有吃子或翻棋，和棋');finish(-1,1.2);return}
-        st.turn=o;render();
+        st.turn=o;render();maybeAI();
       }
 
       el.querySelector('.bq').addEventListener('click',e=>{
         const c=e.target.closest('[data-i]');
-        if(!c||g.over)return;
+        if(!c||g.over||Duo.isAI(st.turn))return;
         const i=+c.dataset.i,x=st.b[i];
         if(sel>=0&&targets(sel).includes(i)){act({flip:-1,from:sel,to:i});return}   // 走或吃
         if(x&&!x.up){act({flip:i});return}                                          // 翻棋
@@ -118,12 +225,16 @@
         if(sel>=0){sel=-1;render()}                                                 // 點別處取消選取
       });
 
+      // 悔棋：跟電腦下的時候，會一路退回到輪到你的時候
       function undo(){
-        if(!hist.length||g.over)return;
-        st=JSON.parse(hist.pop());sel=-1;render();
+        if(!hist.length||g.over||Duo.bothAI())return;
+        ai.cancel();
+        st=JSON.parse(hist.pop());
+        while(hist.length&&Duo.isAI(st.turn))st=JSON.parse(hist.pop());
+        sel=-1;render();maybeAI();
       }
       ui.undo.addEventListener('click',undo);
-      render();
+      render();maybeAI();
 
       return{key(c,e){if(isUndo(c,e)){undo();return true}}};
     }

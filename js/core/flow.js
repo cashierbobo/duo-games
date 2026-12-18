@@ -25,6 +25,8 @@
   }
 
   Duo.start=function(id){
+    const def=Duo.games[id];
+    if(!def||(Duo.anyAI()&&!def.vsComputer))return;   // 這個遊戲不能跟電腦玩
     end();
     rt.curId=id;
     menu.hidden=true;play.hidden=false;
@@ -32,13 +34,14 @@
     rt.clock=0;rt.last=0;
     const g={id,over:false};
     rt.cur=g;                                  // 先設定，make() 裡就能用 Duo.after
-    Object.assign(g,Duo.games[id].make(play,g));
+    Object.assign(g,def.make(play,g));
   };
 
   Duo.toMenu=function(){
     end();
     play.hidden=true;menu.hidden=false;
     root.classList.remove('playing');
+    Duo.menu.render();
     Duo.menu.paint();
   };
 
@@ -55,7 +58,10 @@
 
   function showResult(p){
     const nm=Duo.nm,S=Duo.state;
-    const line=q=>p<0?['平手！','不分勝負']:q===p?['你贏了！',nm(q)+' 獲勝']:['再接再厲',nm(p)+' 獲勝'];
+    // 每一半看到的字：真人看到「你贏了／再接再厲」，電腦那一半顯示「電腦獲勝／電腦輸了」
+    const line=q=>p<0?['平手！','不分勝負']
+      :Duo.isAI(q)?(q===p?['電腦獲勝',nm(q)]:['電腦輸了',nm(p)+' 獲勝'])
+      :q===p?['你贏了！',nm(q)+' 獲勝']:['再接再厲',nm(p)+' 獲勝'];
     const o=document.createElement('div');
     o.className='result lock';
     o.innerHTML=Duo.split(

@@ -3,7 +3,11 @@
   const $=Duo.$,S=Duo.state,menu=$('#menu');
 
   // 每個遊戲模組的 name、desc、tag、icon 會變成一張卡片
-  const card=g=>`<button class="card" data-g="${g.id}"><span class="ico">${g.icon}</span><span class="txt"><b>${g.name}</b><span>${g.desc}</span><em>${g.tag}</em></span></button>`;
+  // 有一方是電腦時，不支援電腦的遊戲（沒有 vsComputer）會變灰、不能按
+  const card=g=>{
+    const off=Duo.anyAI()&&!g.vsComputer;
+    return `<button class="card" data-g="${g.id}"${off?' disabled':''}><span class="ico">${g.icon}</span><span class="txt"><b>${g.name}</b><span>${g.desc}</span><em>${off?'要兩個真人才能玩':g.tag}</em></span></button>`;
+  };
 
   // 依照遊戲的 group 放進 index.html 裡對應的區塊（<section class="games" data-group="…">）
   // 沒寫 group 或找不到對應區塊的遊戲，放在第一個區塊
@@ -23,7 +27,19 @@
     [0,1].forEach(i=>{const n=$('#n'+i);if(document.activeElement!==n)n.value=S.names[i]});
     $('#snd').textContent='音效：'+(S.sound?'開':'關');
     $('#snd').setAttribute('aria-pressed',String(S.sound));
+    // 玩家／電腦切換、難度
+    menu.querySelectorAll('[data-ai]').forEach(b=>b.setAttribute('aria-pressed',String(Duo.isAI(+b.dataset.ai)===(b.dataset.v==='1'))));
+    menu.querySelectorAll('[data-lv]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.lv===Duo.level())));
+    $('#lvl').hidden=!Duo.anyAI();
   }
+
+  // 切換某一方是玩家還是電腦
+  menu.addEventListener('click',e=>{
+    const a=e.target.closest('[data-ai]');
+    if(a){S.ai[+a.dataset.ai]=a.dataset.v==='1';Duo.save();paint();render();return}
+    const l=e.target.closest('[data-lv]');
+    if(l){S.level=+l.dataset.lv;Duo.save();paint()}
+  });
 
   // 點卡片開始遊戲
   menu.addEventListener('click',e=>{

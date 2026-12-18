@@ -9,7 +9,8 @@
   const KEY='duo-games-v1';
 
   // 這個物件會一直是同一個（load 只改內容），其他檔案可以放心存它的參考
-  const state={names:['紅方','藍方'],tally:[0,0],sound:false};
+  // ai[p]：玩家 p 是不是電腦；level：電腦難度 0 簡單、1 普通、2 困難
+  const state={names:['紅方','藍方'],tally:[0,0],sound:false,ai:[false,false],level:1};
 
   Duo.state=state;
 

@@ -6,7 +6,8 @@
   Duo.esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
   // 玩家名字：p=0 紅方，p=1 藍方
-  Duo.raw=p=>Duo.state.names[p]||(p?'藍方':'紅方');   // 原始文字，給 textContent 用
+  // 原始文字，給 textContent 用；電腦那一方會加上「（電腦）」
+  Duo.raw=p=>(Duo.state.names[p]||(p?'藍方':'紅方'))+(Duo.isAI&&Duo.isAI(p)?'（電腦）':'');
   Duo.nm=p=>Duo.esc(Duo.raw(p));                       // 已跳脫，可以直接放進 HTML
 
   Duo.rnd=(a,b)=>a+Math.random()*(b-a);          // a～b 的小數

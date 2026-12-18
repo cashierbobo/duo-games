@@ -6,6 +6,7 @@
   Duo.addGame({
     id:'guess',
     group:'turn',
+    vsComputer:true,
     name:'終極密碼',
     desc:'1～100 藏著一個數字，輪流猜、範圍越縮越小，猜中的人就輸。',
     tag:'螢幕數字鍵盤',
@@ -15,10 +16,12 @@
       const sec=ri(1,100);   // 密碼
       // 可以猜的範圍是 lo+1 ～ hi-1
       let lo=0,hi=101,turn=whoFirst('guess'),typed='',last=`${raw(turn)} 先猜`;
+      const ai=Duo.aiTimer();
 
       // 兩半各有一組數字鍵盤，只有輪到的人能按
       el.innerHTML=split(p=>`<div class="gr">1 ～ 100</div><div class="gs"></div><div class="gt"></div><div class="pad">${KEYS.map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div><div class="kbd">也可以用鍵盤打數字，Enter 送出</div>`,PAUSE);
       const H=halves(el),gr=writer(H,'.gr'),gs=writer(H,'.gs'),gt=writer(H,'.gt');
+      Duo.markCPU(H);
 
       function paint(){
         [0,1].forEach(p=>{
@@ -29,8 +32,10 @@
         });
       }
 
-      function press(p,k){
-        if(p!==turn||g.over)return;
+      // byAI：電腦按的；輪到電腦時，人按的不算
+      function press(p,k,byAI){
+        if(p!==turn||g.over||(Duo.isAI(p)&&!byAI))return;
+        if(byAI)Duo.flash(H[p].querySelector(`[data-k="${k}"]`));
         if(k==='刪'){typed=typed.slice(0,-1);sfx.tap()}
         else if(k==='猜'){
           if(!typed)return;
@@ -48,7 +53,7 @@
             [0,1].forEach(q=>{
               H[q].dataset.m=q===p?'bad':'';
               gr(q,`密碼是 ${sec}`);
-              gs(q,q===p?'你踩到密碼了！':`${raw(p)} 踩到密碼`);
+              gs(q,q===p?(Duo.isAI(q)?'電腦踩到密碼了！':'你踩到密碼了！'):`${raw(p)} 踩到密碼`);
               gt(q,'');
             });
             sfx.bad();vib(200);finish(1-p,1.4);
@@ -57,6 +62,8 @@
           if(v<sec)lo=v;else hi=v;
           last=`${raw(p)} 猜 ${v}，太${v<sec?'小':'大'}了`;
           turn=1-p;sfx.tap();
+          paint();maybeAI();
+          return;
         }
         else{
           if(typed.length>=3)return;
@@ -66,13 +73,34 @@
         paint();
       }
 
+      /*
+       * 電腦：每次猜中的機率都是 1/剩下幾個數字，猜哪個其實一樣危險。
+       * 簡單的亂猜；普通、困難的猜中間附近，讓範圍縮得快一點，看起來比較「會玩」。
+       * 一個數字一個數字按，人才看得到它打了什麼。
+       */
+      function maybeAI(){
+        if(g.over||!Duo.isAI(turn))return;
+        const p=turn;
+        ai.schedule(()=>{
+          const a=lo+1,b=hi-1;
+          let v;
+          if(Duo.level()===0)v=ri(a,b);
+          else{const mid=(a+b)/2,spread=Math.max(1,(b-a)*.2);v=Math.round(mid+(Math.random()*2-1)*spread)}
+          v=Math.max(a,Math.min(b,v));
+          const keys=[...String(v),'猜'];
+          // 最後一個鍵（猜）按完就不再排程，不然會把下一回合的排程蓋掉
+          const step=k=>{press(p,keys[k],true);if(k+1<keys.length)ai.schedule(()=>step(k+1),.28)};
+          step(0);
+        });
+      }
+
       H.forEach((h,p)=>h.querySelectorAll('.pad button').forEach(b=>b.addEventListener('pointerdown',e=>{
         e.preventDefault();
         press(p,b.dataset.k);
       })));
-      paint();
+      paint();maybeAI();
 
-      // 鍵盤只有一個，就給輪到的人用
+      // 鍵盤只有一個，就給輪到的人用（輪到電腦時按了沒用）
       return{
         key(c){
           const d=/^(?:Digit|Numpad)(\d)$/.exec(c);

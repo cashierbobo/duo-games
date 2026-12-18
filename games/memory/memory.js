@@ -19,6 +19,7 @@
   Duo.addGame({
     id:'memory',
     group:'turn',
+    vsComputer:true,
     name:'記憶翻牌',
     desc:'輪流翻兩張牌，配對成功就得分並再翻一次。',
     tag:'10 對牌',
@@ -28,6 +29,16 @@
       const deck=shuffle([...Array(10).keys(),...Array(10).keys()]);   // 每種圖案兩張，打亂
       const sc=[0,0],got=Array(20).fill(-1);                           // got[i]：第 i 張被誰配對走了
       let turn=whoFirst('memory'),open=[],busy=false;
+      const ai=Duo.aiTimer();
+
+      /*
+       * 電腦的記憶：mem[p] 記著「第幾張是什麼圖案」。
+       * 每張牌被翻開時，電腦有一定機率記住（簡單 35%、普通 70%、困難 95%），
+       * 所以簡單的電腦常常忘記，困難的幾乎過目不忘。
+       */
+      const keep=[.35,.7,.95][Duo.level()];
+      const mem=[new Map(),new Map()];
+      const see=i=>[0,1].forEach(p=>{if(Duo.isAI(p)&&Math.random()<keep)mem[p].set(i,deck[i])});
 
       const ui=shell(el,
         `<div class="mmw"><div class="mm">${deck.map((s,i)=>`<button class="mc" data-i="${i}" aria-label="第 ${i+1} 張牌"><span class="face"><svg viewBox="0 0 40 40" aria-hidden="true">${SYM[s]}</svg></span></button>`).join('')}</div></div>`,
@@ -35,12 +46,11 @@
       const cards=[...el.querySelectorAll('.mc')];
       const paint=()=>ui.banner(turnTxt(turn,tally2(sc[0],sc[1])));
 
-      el.querySelector('.mm').addEventListener('click',e=>{
-        const c=e.target.closest('.mc');
-        if(!c||busy||g.over)return;
-        const i=+c.dataset.i;
+      // 翻開第 i 張；byAI：電腦翻的
+      function flip(i,byAI){
+        if(busy||g.over||(Duo.isAI(turn)&&!byAI))return;
         if(got[i]>=0||open.includes(i))return;
-        c.classList.add('open');open.push(i);sfx.tap();
+        cards[i].classList.add('open');open.push(i);see(i);sfx.tap();
         if(open.length<2)return;
 
         const[a,b]=open;
@@ -48,22 +58,53 @@
           // 配對成功：得分，同一個人繼續翻
           got[a]=got[b]=turn;
           [a,b].forEach(k=>cards[k].classList.add('got',turn?'b':'r'));
+          mem.forEach(m=>{m.delete(a);m.delete(b)});
           sc[turn]++;open=[];sfx.point();paint();
           if(sc[0]+sc[1]===10){
             const w=sc[0]===sc[1]?-1:sc[0]>sc[1]?0:1;
             ui.banner(w<0?'平手 5 : 5':winTxt(w,`獲勝 ${sc[w]} : ${sc[1-w]}`));
             finish(w,1.2);
-          }
+          }else maybeAI();
         }else{
           // 沒配到：讓大家看一秒再蓋回去，換人
           busy=true;
           after(1,()=>{
             cards[a].classList.remove('open');cards[b].classList.remove('open');
-            open=[];busy=false;turn^=1;paint();
+            open=[];busy=false;turn^=1;paint();maybeAI();
           });
         }
+      }
+
+      /* ---------- 電腦 ---------- */
+      function aiTurn(){
+        const m=mem[turn];
+        const known=[...m].filter(([i])=>got[i]<0);
+        // 1. 記得一對 → 直接翻那一對
+        for(let x=0;x<known.length;x++)for(let y=x+1;y<known.length;y++)
+          if(known[x][1]===known[y][1]){
+            const[a,b]=[known[x][0],known[y][0]];
+            flip(a,true);ai.schedule(()=>flip(b,true),.7);return;
+          }
+        // 2. 先翻一張沒看過的；如果記得它的另一半就翻另一半，不然再翻一張沒看過的
+        const closed=deck.map((_,i)=>i).filter(i=>got[i]<0);
+        const unknown=closed.filter(i=>!m.has(i));
+        const first=unknown.length?Duo.pick(unknown):Duo.pick(closed);
+        flip(first,true);
+        ai.schedule(()=>{
+          const mate=[...m].find(([i,s])=>s===deck[first]&&i!==first&&got[i]<0);
+          const rest=unknown.filter(i=>i!==first);
+          flip(mate?mate[0]:rest.length?Duo.pick(rest):Duo.pick(closed.filter(i=>i!==first)),true);
+        },.7);
+      }
+      function maybeAI(){
+        if(!g.over&&Duo.isAI(turn))ai.schedule(aiTurn);
+      }
+
+      el.querySelector('.mm').addEventListener('click',e=>{
+        const c=e.target.closest('.mc');
+        if(c)flip(+c.dataset.i);
       });
-      paint();
+      paint();maybeAI();
       return{};
     }
   });

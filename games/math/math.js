@@ -1,6 +1,6 @@
 /* 數學快答：算式是對還是錯？搶答正確得分，答錯就鎖住一題 */
 (function(Duo){
-  const{split,halves,onHalf,writer,ready,PAUSE,after,finish,sfx,vib,ri}=Duo;
+  const{split,halves,onHalf,writer,ready,PAUSE,after,finish,sfx,vib,ri,rnd}=Duo;
   const rt=Duo.rt;
 
   // 產生題目：lv 越高，運算越多種、數字越大；一半機率故意給錯的答案
@@ -25,6 +25,7 @@
   Duo.addGame({
     id:'math',
     group:'fast',
+    vsComputer:true,
     name:'數學快答',
     desc:'算式是對還是錯？搶答正確得分，答錯就鎖住一題。',
     tag:'先得 7 分・A S / K L',
@@ -38,6 +39,7 @@
       const sp=el.querySelector('.split');
       sp.classList.add('waiting');
       const H=halves(el),bar=el.querySelector('.bar'),eq=writer(H,'.eq'),sub=writer(H,'.sub');
+      Duo.markCPU(H);
       const set=(p,m,s)=>{eq(p,m);if(s!=null)sub(p,s)};
       const rdy=ready(H,set,()=>{ph='gap';sp.classList.remove('waiting');after(.5,next)});
 
@@ -48,9 +50,22 @@
         lock=[0,0];ph='q';qs=rt.clock;
         H.forEach((h,p)=>{h.dataset.m='';set(p,Q.t,`第 ${n} 題`)});
         after(QT,()=>{if(id===qid&&ph==='q'){ph='gap';H.forEach((h,p)=>set(p,Q.real,'時間到！'));after(1.6,next)}});
+        // 電腦：想一段時間後作答，有一定機率答錯（難度越高越快、越準）
+        [0,1].forEach(p=>{
+          if(!Duo.isAI(p))return;
+          const lv=Duo.level(),t=[[3,5.5],[2,4],[1.2,2.6]][lv],acc=[.7,.85,.95][lv];
+          after(rnd(t[0],t[1]),()=>{
+            if(id!==qid||ph!=='q'||lock[p])return;
+            const v=Math.random()<acc?Q.ok:!Q.ok;
+            Duo.flash(H[p].querySelector(v?'.yes':'.no'));
+            answer(p,v,true);
+          });
+        });
       }
 
-      function answer(p,v){
+      // byAI：電腦答的；電腦那一半，人按的不算
+      function answer(p,v,byAI){
+        if(Duo.isAI(p)&&!byAI)return;
         if(ph==='ready'){rdy(p);return}
         if(ph!=='q'||lock[p])return;
         if(v===Q.ok){        // 答對
@@ -70,7 +85,7 @@
         e.preventDefault();e.stopPropagation();
         answer(p,b.dataset.v==='1');
       })));
-      onHalf(H,p=>{if(ph==='ready')rdy(p)});
+      onHalf(H,p=>{if(ph==='ready'&&!Duo.isAI(p))rdy(p)});
 
       const K={KeyA:[0,true],KeyS:[0,false],KeyK:[1,true],KeyL:[1,false]};
       return{

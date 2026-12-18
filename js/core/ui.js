@@ -36,7 +36,7 @@
    */
   Duo.ready=function(H,set,go){
     const r=[false,false];
-    return p=>{
+    const fn=p=>{
       if(r[p])return;
       r[p]=true;
       Duo.sfx.tap();
@@ -44,5 +44,14 @@
       H[p].dataset.m='ok';
       if(r[0]&&r[1])go();
     };
+    // 電腦那一方自動準備好
+    [0,1].forEach(p=>{if(Duo.isAI(p))Duo.after(.4,()=>fn(p))});
+    return fn;
   };
+
+  // 標記電腦那一半（加上 class="cpu"，CSS 會讓人點不到它的按鈕）
+  Duo.markCPU=H=>H.forEach((h,p)=>h.classList.toggle('cpu',Duo.isAI(p)));
+
+  // 電腦按下某個按鈕時，讓那顆按鈕閃一下，大家看得到它按了什麼
+  Duo.flash=b=>{if(!b)return;b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash')};
 })(window.Duo=window.Duo||{});

@@ -1,5 +1,5 @@
 /* 暗棋：木頭棋盤（直拿 4×8、橫拿 8×4）、圓形棋子、選取與可走位置 */
-.bqw{width:min(92vw,calc((100vh - 210px)/2));width:min(92vw,calc((100dvh - 210px)/2))}
+.bqw{width:min(92vw,calc((100vh - 290px)/2));width:min(92vw,calc((100dvh - 290px)/2))}   /* 下面留空間給規則說明和悔棋鈕 */
 .bq{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(8,1fr);aspect-ratio:1/2;padding:5px;background:#d9a75f;border:4px solid #000;border-radius:14px;cursor:pointer}
 /* 每格用 --l（長邊）和 --s（短邊）決定位置，橫拿時兩個互換 */
 .bq>div{grid-row:var(--l);grid-column:var(--s);position:relative;border:1px solid rgba(90,55,20,.35)}

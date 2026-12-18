@@ -34,6 +34,11 @@ html.playing,html.playing body{overflow:hidden}
 .half[data-m=good] .msg,.half[data-m=good] .score{animation:pop .4s}
 @keyframes pop{0%{transform:scale(.6)}65%{transform:scale(1.15)}100%{transform:scale(1)}}
 
+/* 電腦那一半：人點不到它的按鈕；電腦按下的按鈕會閃一下 */
+.half.cpu button{pointer-events:none}
+.flash{animation:flash .35s}
+@keyframes flash{0%{transform:translateY(5px);box-shadow:0 0 0 4px var(--yel)}100%{transform:none}}
+
 /* 結算畫面 */
 .result{position:absolute;inset:0;z-index:10;animation:fade .3s}
 @keyframes fade{from{opacity:0}}

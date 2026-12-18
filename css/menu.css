@@ -14,7 +14,16 @@ h1{font:900 clamp(38px,7vw,52px)/1.05 var(--f);margin:6px 0 10px}
 .pl input{width:5.5em;border:0;background:none;color:var(--ink);font:900 17px var(--f);padding:6px 4px;text-align:center;border-radius:999px}
 .pl b{display:grid;place-items:center;min-width:46px;height:40px;padding:0 10px;border-radius:999px;color:#fff;font:900 22px/1 var(--f)}
 .pl.r b{background:var(--red)}.pl.b b{background:var(--blue)}
-.vs{font:900 24px var(--f)}
+.vs{font:900 24px var(--f);align-self:flex-start;margin-top:8px}
+.tally{align-items:flex-start}
+.side{display:grid;gap:8px;justify-items:center}
+
+/* 分段按鈕：玩家／電腦、難度 */
+.seg{display:inline-flex;border:2.5px solid var(--edge);border-radius:999px;overflow:hidden;background:var(--card)}
+.seg button{min-height:44px;min-width:58px;padding:0 14px;border:0;background:none;color:var(--ink);font-weight:900}
+.seg button+button{border-left:2.5px solid var(--edge)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lvl{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 0 0;font-weight:900}
 .hint{text-align:center;font-size:14px;margin:6px 0 20px;opacity:.8}
 
 /* 遊戲分區標題與卡片 */
@@ -24,6 +33,7 @@ h1{font:900 clamp(38px,7vw,52px)/1.05 var(--f);margin:6px 0 10px}
 .card{display:flex;gap:14px;align-items:center;text-align:left;background:var(--card);border:2.5px solid var(--edge);border-radius:18px;padding:12px 14px;box-shadow:4px 4px 0 var(--edge);transition:transform .1s,box-shadow .1s}
 .card:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--edge)}
 @media(hover:hover){.card:hover{transform:translate(-1px,-1px);box-shadow:6px 6px 0 var(--edge)}}
+.card[disabled]{opacity:.45;cursor:not-allowed;transform:none;box-shadow:2px 2px 0 var(--edge)}
 .ico{flex:none;width:64px;height:64px;border-radius:14px;background:var(--yel);border:2px solid var(--edge);display:grid;place-items:center}
 .ico svg{width:52px;height:52px}
 .txt{display:grid;gap:2px}
