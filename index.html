@@ -68,10 +68,21 @@
     </svg>
   </header>
 
+  <!-- 名字、總比分，以及每一方由「玩家」還是「電腦」操作 -->
   <div class="tally">
-    <label class="pl r"><input id="n0" maxlength="8" value="紅方" aria-label="紅方名字" autocomplete="off"><b id="t0">0</b></label>
+    <div class="side">
+      <label class="pl r"><input id="n0" maxlength="8" value="紅方" aria-label="紅方名字" autocomplete="off"><b id="t0">0</b></label>
+      <div class="seg" role="group" aria-label="紅方由誰操作"><button data-ai="0" data-v="0">玩家</button><button data-ai="0" data-v="1">電腦</button></div>
+    </div>
     <span class="vs" aria-hidden="true">:</span>
-    <label class="pl b"><b id="t1">0</b><input id="n1" maxlength="8" value="藍方" aria-label="藍方名字" autocomplete="off"></label>
+    <div class="side">
+      <label class="pl b"><b id="t1">0</b><input id="n1" maxlength="8" value="藍方" aria-label="藍方名字" autocomplete="off"></label>
+      <div class="seg" role="group" aria-label="藍方由誰操作"><button data-ai="1" data-v="0">玩家</button><button data-ai="1" data-v="1">電腦</button></div>
+    </div>
+  </div>
+  <div class="lvl" id="lvl" hidden>
+    <span>電腦難度</span>
+    <div class="seg" role="group" aria-label="電腦難度"><button data-lv="0">簡單</button><button data-lv="1">普通</button><button data-lv="2">困難</button></div>
   </div>
   <p class="hint">點名字可以改成你們的名字・總比分會累計所有遊戲</p>
 
@@ -89,6 +100,7 @@
   <ul class="tips">
     <li>手機：平放在桌上，兩人面對面坐，各自控制靠近自己的那半邊螢幕。</li>
     <li>電腦：紅方用鍵盤左邊（A、S、WASD），藍方用右邊（K、L、方向鍵）。</li>
+    <li>一個人玩：把其中一方切成「電腦」；兩邊都切成電腦，可以看電腦互打。反應對決和拔河要兩個真人才能玩。</li>
     <li>音效預設關閉，在教室玩也不會吵到別人；遊戲中可以按暫停鍵或 Esc。</li>
   </ul>
 </div>
@@ -104,6 +116,7 @@
 <script src="js/core/loop.js"></script>
 <script src="js/core/ui.js"></script>
 <script src="js/core/flow.js"></script>
+<script src="js/core/ai.js"></script>
 <script src="js/core/board.js"></script>
 
 <!-- 2. 遊戲：每個檔案會用 Duo.addGame() 把自己註冊進來，選單照這裡的順序排 -->
