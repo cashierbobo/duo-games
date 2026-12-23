@@ -89,7 +89,7 @@
       const pre=[...el.querySelectorAll('.c4pre span')];
 
       function paint(){
-        banner(turnTxt(turn));
+        ui.turn(turn,{act:'輪到你下棋'});
         pre.forEach((p,c)=>p.className=c===sel&&!Duo.isAI(turn)?(turn?'b':'r'):'');
       }
 

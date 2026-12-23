@@ -44,7 +44,7 @@
         `<div class="mmw"><div class="mm">${deck.map((s,i)=>`<button class="mc" data-i="${i}" aria-label="第 ${i+1} 張牌"><span class="face"><svg viewBox="0 0 40 40" aria-hidden="true">${SYM[s]}</svg></span></button>`).join('')}</div></div>`,
         {note:'一次翻兩張，配對成功得一分，還能再翻一次'});
       const cards=[...el.querySelectorAll('.mc')];
-      const paint=()=>ui.banner(turnTxt(turn,tally2(sc[0],sc[1])));
+      const paint=()=>ui.turn(turn,{act:'輪到你翻牌',extra:tally2(sc[0],sc[1])});
 
       // 翻開第 i 張；byAI：電腦翻的
       function flip(i,byAI){

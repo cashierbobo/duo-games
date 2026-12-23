@@ -83,7 +83,7 @@
           return `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" class="${o<0?'e':o?'b':'r'}${isLast?' lt':''}"/>`;
         }).join('')).join('');
         setHov(null);
-        ui.banner(turnTxt(st.turn,tally2(st.sc[0],st.sc[1])));
+        ui.turn(st.turn,{act:'輪到你畫線',extra:tally2(st.sc[0],st.sc[1])});
         ui.undo.disabled=!hist.length||Duo.bothAI();
       }
 

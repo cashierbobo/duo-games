@@ -21,7 +21,8 @@
       const FW=100,FL=170,GW=42,G1=(FW-GW)/2,G2=(FW+GW)/2;  // GW 球門寬，G1～G2 是球門開口
       const PR=4.4,MR=8.5;              // 冰球、球拍半徑
       const goal=5,MAXP=230,MAXM=380,KS=150;  // 冰球最高速、球拍最高速、鍵盤移動速度
-      const RED='#e5383b',BLUE='#1f6fe0',INK='#1b1712',FONT='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+      const P0=Duo.pcol(0),P1=Duo.pcol(1);   // 玩家選的顏色（canvas 用不了 CSS 變數）
+      const RED=P0.base,BLUE=P1.base,INK='#1b1712',FONT='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
 
       el.innerHTML=`<canvas class="rink" aria-label="空氣曲棍球場"></canvas>${PAUSE}<div class="kbd hkhelp">紅方 WASD・藍方 方向鍵・也可以用滑鼠拖曳球拍</div>`;
       const cv=el.querySelector('canvas'),cx=cv.getContext('2d');
@@ -62,7 +63,7 @@
         // 冰面與線
         rr(0,0,FW,FL,11);cx.fillStyle='#eef4f7';cx.fill();
         cx.save();rr(0,0,FW,FL,11);cx.clip();
-        cx.fillStyle='rgba(31,111,224,.08)';cx.fillRect(0,0,FW,FL/2);cx.fillStyle='rgba(229,56,59,.08)';cx.fillRect(0,FL/2,FW,FL/2);
+        cx.fillStyle=P1.soft;cx.fillRect(0,0,FW,FL/2);cx.fillStyle=P0.soft;cx.fillRect(0,FL/2,FW,FL/2);
         cx.lineWidth=1.2;cx.strokeStyle='rgba(27,23,18,.28)';
         cx.beginPath();cx.moveTo(0,FL/2);cx.lineTo(FW,FL/2);cx.stroke();
         cx.beginPath();cx.arc(FW/2,FL/2,14,0,Math.PI*2);cx.stroke();
@@ -74,7 +75,7 @@
         text(String(sc[1]),FW/2,FL*.25,46*s,flip?Math.PI:0,BLUE,.22);
         // 球拍與冰球
         logical();
-        mallet(m[0],RED,'#a3252a','#ff8d8f');mallet(m[1],BLUE,'#16489a','#7fb0ff');
+        mallet(m[0],RED,P0.dk,P0.lt);mallet(m[1],BLUE,P1.dk,P1.lt);
         disc(pk.x+.8,pk.y+1.2,PR,'rgba(0,0,0,.2)');disc(pk.x,pk.y,PR,INK);
         cx.strokeStyle='rgba(255,255,255,.4)';cx.lineWidth=.9;cx.beginPath();cx.arc(pk.x,pk.y,PR*.62,Math.PI*1.05,Math.PI*1.6);cx.stroke();
         // 提示文字（得分！之類）

@@ -1,5 +1,6 @@
-/* 輪流下的遊戲共用：版面、輪到誰、悔棋鈕、正方形棋盤容器（搭配 js/core/board.js） */
-.tbase{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:max(14px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom))}
+/* 輪流下的遊戲共用：版面、輪到誰、悔棋鈕、正方形棋盤容器（搭配 js/core/board.js）
+   畫面上邊是藍方的顏色、下邊是紅方的顏色，一看就知道哪一邊是誰 */
+.tbase{position:absolute;inset:0;border-top:8px solid var(--blue);border-bottom:8px solid var(--red);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:max(14px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom))}
 
 /* 輪到誰：下方一條；手機直拿時上方也有一條（轉 180 度）
    min-height 先留好第二行小字的空間，小字出現或消失時棋盤才不會跳動（不然手指會點歪） */
@@ -8,9 +9,9 @@
 .turn.top{display:none}
 @media (orientation:portrait) and (pointer:coarse){.turn.top{display:flex;transform:rotate(180deg)}}
 .dot{width:22px;height:22px;border-radius:50%;flex:none}
-.dot.r{background:radial-gradient(circle at 36% 32%,#ff8d8f,var(--red) 55%,#a3252a)}
-.dot.b{background:radial-gradient(circle at 36% 32%,#7fb0ff,var(--blue) 55%,#16489a)}
-.cr{color:#ff7275}.cb{color:#74a8ff}
+.dot.r{background:radial-gradient(circle at 36% 32%,var(--red-lt),var(--red) 55%,var(--red-dk))}
+.dot.b{background:radial-gradient(circle at 36% 32%,var(--blue-lt),var(--blue) 55%,var(--blue-dk))}
+.cr{color:var(--red-lt)}.cb{color:var(--blue-lt)}
 
 .tb-note{font-size:14px;opacity:.75;margin:0;max-width:34em;text-align:center}
 .tb-help{font-size:14px;opacity:.7;margin:0}

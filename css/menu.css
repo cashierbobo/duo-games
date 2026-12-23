@@ -9,18 +9,25 @@ h1{font:900 clamp(38px,7vw,52px)/1.05 var(--f);margin:6px 0 10px}
 .hero{display:block;width:100%;height:auto;max-height:250px;color:var(--ink)}
 
 /* 名字與總比分 */
-.tally{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:16px 0 6px}
+.tally{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:16px 0 6px}
 .pl{display:flex;align-items:center;gap:6px;background:var(--card);border:2.5px solid var(--edge);border-radius:999px;padding:4px;box-shadow:3px 3px 0 var(--edge)}
-.pl input{width:5.5em;border:0;background:none;color:var(--ink);font:900 17px var(--f);padding:6px 4px;text-align:center;border-radius:999px}
-.pl b{display:grid;place-items:center;min-width:46px;height:40px;padding:0 10px;border-radius:999px;color:#fff;font:900 22px/1 var(--f)}
-.pl.r b{background:var(--red)}.pl.b b{background:var(--blue)}
+.pl input{width:4.6em;border:0;background:none;color:var(--ink);font:900 17px var(--f);padding:6px 4px;text-align:center;border-radius:999px}
+.pl b{display:grid;place-items:center;min-width:46px;height:40px;padding:0 10px;border-radius:999px;font:900 22px/1 var(--f)}
+.pl.r b{background:var(--red);color:var(--red-ink)}.pl.b b{background:var(--blue);color:var(--blue-ink)}
+/* 色塊：裡面藏一個 <input type="color">，點了會跳出選色器 */
+.sw{position:relative;flex:none;width:34px;height:34px;border-radius:50%;border:2.5px solid var(--edge);overflow:hidden;cursor:pointer}
+.ctl{display:flex;align-items:center;gap:6px}
+.side:first-child .sw{background:var(--red)}.side:last-child .sw{background:var(--blue)}
+.sw input{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);opacity:0;border:0;padding:0;cursor:pointer}
+.sw:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.warn{text-align:center;font-size:14px;font-weight:900;margin:-14px 0 18px;color:var(--ink)}
 .vs{font:900 24px var(--f);align-self:flex-start;margin-top:8px}
 .tally{align-items:flex-start}
 .side{display:grid;gap:8px;justify-items:center}
 
 /* 分段按鈕：玩家／電腦、難度 */
 .seg{display:inline-flex;border:2.5px solid var(--edge);border-radius:999px;overflow:hidden;background:var(--card)}
-.seg button{min-height:44px;min-width:58px;padding:0 14px;border:0;background:none;color:var(--ink);font-weight:900}
+.seg button{min-height:44px;min-width:48px;padding:0 9px;border:0;background:none;color:var(--ink);font-weight:900}
 .seg button+button{border-left:2.5px solid var(--edge)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .lvl{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 0 0;font-weight:900}

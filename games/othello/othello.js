@@ -98,7 +98,7 @@
           c.firstChild.className=v<0?(mv.includes(i)?'hint '+(st.turn?'b':'r'):''):(v?'b':'r')+(fl.includes(i)?' fl':'');
           c.classList.toggle('last',i===st.last);
         });
-        ui.banner(turnTxt(st.turn,tally2(cnt(0),cnt(1)))+(st.note?`<small>${st.note}</small>`:''));
+        ui.turn(st.turn,{act:'輪到你下棋',extra:tally2(cnt(0),cnt(1)),small:st.note});
         ui.undo.disabled=!hist.length||Duo.bothAI();
       }
 

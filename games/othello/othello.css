@@ -3,8 +3,8 @@
 .oc{position:relative;aspect-ratio:1;background:#1f7a4d;border-radius:4px}
 .oc.last{background:#2a9462}
 .oc i{position:absolute;inset:9%;border-radius:50%}
-.oc i.r{background:radial-gradient(circle at 36% 32%,#ff8d8f,var(--red) 55%,#a3252a)}
-.oc i.b{background:radial-gradient(circle at 36% 32%,#7fb0ff,var(--blue) 55%,#16489a)}
+.oc i.r{background:radial-gradient(circle at 36% 32%,var(--red-lt),var(--red) 55%,var(--red-dk))}
+.oc i.b{background:radial-gradient(circle at 36% 32%,var(--blue-lt),var(--blue) 55%,var(--blue-dk))}
 .oc i.hint{inset:38%;opacity:.55}
 .oc i.fl{animation:flip .35s}
 @keyframes flip{50%{transform:scaleX(.08)}}

@@ -5,13 +5,18 @@
  * - 大小：帥／將 > 仕／士 > 相／象 > 俥／車 > 傌／馬 > 炮／包 > 兵／卒，大的（或一樣大）可以吃小的；
  *   例外：兵能吃帥，帥不能吃兵。
  * - 炮不能直接吃相鄰的棋，要沿直線隔著剛好一顆棋（翻開或蓋著都算）才能吃，距離不限。
- * - 吃光對方的棋、或對方沒棋可走就贏；連續 50 步沒有翻棋或吃子算和棋。
+ * - 吃光對方的棋、或對方沒棋可走就贏；連續 20 步（兩人合計）沒有翻棋或吃子算和棋。
+ * - 任一方的棋子少於 8 顆後才能提和：一方按「提和」後，另一方在 8 秒內也按「同意和棋」，就是雙方同意和棋。
  */
 (function(Duo){
   const{shell,whoFirst,turnTxt,winTxt,isUndo,finish,sfx,nm,shuffle}=Duo;
+  const rt=Duo.rt;
   const NAME={K:['帥','將'],A:['仕','士'],E:['相','象'],R:['俥','車'],H:['傌','馬'],C:['炮','包'],P:['兵','卒']};   // [紅, 黑]
   const RANK={K:7,A:6,E:5,R:4,H:3,C:2,P:1};
   const COUNT=[['K',1],['A',2],['E',2],['R',2],['H',2],['C',2],['P',5]];
+  const DRAW=20;   // 連續幾步沒有翻棋或吃子就和棋（兩個人的步數合計，想改長短改這裡）
+  const OFFER=8;   // 一方提和後，另一方要在幾秒內同意
+  const DRAW_AT=8; // 任一方剩下的棋子（含還蓋著的）少於幾顆，才能提和
 
   // 格子編號 i = l*4 + s：l 是長邊方向 0～7，s 是短邊方向 0～3
   const Lx=i=>Math.floor(i/4),Sx=i=>i%4;
@@ -177,8 +182,12 @@
           // 屬於上方玩家（o1）的棋子，手機直拿時字會轉 180 度
           c.innerHTML=x?(x.up?`<b class="pc ${x.c?'blk':'red'} o${owner(x)}"><span>${NAME[x.k][x.c]}</span></b>`:'<b class="pc down"></b>'):'';
         });
-        const p=st.turn,cc=st.col[p];
-        ui.banner(turnTxt(p,cc<0?'・翻一顆決定顏色':`・執${cc?'黑':'紅'}（剩 ${left(cc)} 顆）`)+(st.note?`<small>${st.note}</small>`:''));
+        const p=st.turn;
+        // 小字：剛吃子／翻到顏色的提示；沒有的話，顯示離和棋還剩幾步
+        const small=st.note||(st.idle>0?`再 ${DRAW-st.idle} 步沒有翻棋或吃子就和棋`:'');
+        // 每個人看到的是「自己」執什麼顏色、剩幾顆
+        const mine=q=>st.col[q]<0?(q===p?'・翻一顆決定顏色':''):`・執${st.col[q]?'黑':'紅'}（剩 ${left(st.col[q])} 顆）`;
+        ui.turn(p,{act:'輪到你了',extra:mine,small});
         ui.undo.disabled=!hist.length||Duo.bothAI();
       }
 
@@ -211,7 +220,7 @@
         sel=-1;
         if(st.col[o]>=0&&!left(st.col[o])){render();ui.banner(winTxt(p,'吃光對方的棋！'));finish(p,1.4);return}
         if(!canAct(o)){render();ui.banner(winTxt(p,'獲勝，對方沒棋可走'));finish(p,1.4);return}
-        if(st.idle>=50){render();ui.banner('連續 50 步沒有吃子或翻棋，和棋');finish(-1,1.2);return}
+        if(st.idle>=DRAW){render();ui.banner(`連續 ${DRAW} 步沒有吃子或翻棋，和棋`);finish(-1,1.2);return}
         st.turn=o;render();maybeAI();
       }
 
@@ -225,18 +234,76 @@
         if(sel>=0){sel=-1;render()}                                                 // 點別處取消選取
       });
 
+      /* ---------- 提和 ----------
+       * 紅方的「提和」在下方、藍方的在上方（手機直拿時轉 180 度給對面的人）。
+       * 一方按了之後，另一方的按鈕變成「同意和棋」並倒數 OFFER 秒，時間內按下去就和棋。
+       * 提和的人再按一次可以收回。跟電腦下時，電腦沒有領先就會同意。
+       */
+      let offer=null,refuse=0;       // offer：{p 誰提的, until 到期時間}；refuse：「電腦不同意」顯示到什麼時候
+      const ai2=Duo.aiTimer();       // 電腦回應提和用的排程（跟下棋的分開，才不會互相取消）
+      const btnHTML=p=>`<button class="drawbtn" data-p="${p}" type="button"${Duo.isAI(p)?' disabled':''}></button>`;
+      el.querySelector('.turn.top').insertAdjacentHTML('beforebegin',`<div class="drawrow top">${btnHTML(1)}</div>`);
+      el.querySelector('.turn.bot').insertAdjacentHTML('afterend',`<div class="drawrow bot">${btnHTML(0)}</div>`);
+      el.querySelector('.drawrow.bot').appendChild(ui.undo);   // 悔棋鈕也放進下方這一排
+      if(Duo.bothAI())el.querySelector('.tbase').classList.add('bothai');   // 電腦互打不需要提和
+      const dbtn=[0,1].map(p=>el.querySelector(`.drawbtn[data-p="${p}"]`));
+
+      // 現在可以提和嗎：紅棋或黑棋其中一種剩不到 DRAW_AT 顆
+      const canOffer=()=>Math.min(left(0),left(1))<DRAW_AT;
+
+      function paintDraw(){
+        const sec=offer?Math.max(1,Math.ceil(offer.until-rt.clock)):0,can=canOffer();
+        dbtn.forEach((b,p)=>{
+          let t='提和',cls='drawbtn';
+          if(offer&&offer.p===p){t=`等對方同意 ${sec}`;cls+=' wait'}
+          else if(offer){t=`同意和棋 ${sec}`;cls+=' ask'}
+          else if(refuse>rt.clock&&!Duo.isAI(p)){t='電腦不同意和棋';cls+=' wait'}
+          else if(!can)t=`少於 ${DRAW_AT} 顆可提和`;
+          const h=`<i class="dot ${p?'b':'r'}"></i>${t}`;
+          if(b.dataset.h!==h){b.innerHTML=h;b.dataset.h=h}    // 有變才改，不用每格畫面都重畫
+          if(b.className!==cls)b.className=cls;
+          const off=Duo.isAI(p)||(!can&&!offer);              // 電腦的按鈕、還不能提和時都按不了
+          if(b.disabled!==off)b.disabled=off;
+        });
+      }
+
+      // byAI：電腦按的
+      function pressDraw(p,byAI){
+        if(g.over||Duo.bothAI()||(Duo.isAI(p)&&!byAI))return;
+        if(!offer&&!canOffer())return;                     // 雙方棋子都還很多，不能提和
+        if(offer&&offer.p!==p){                          // 對方已經提和 → 同意
+          offer=null;sfx.point();render();
+          ui.banner('雙方同意和棋');
+          finish(-1,1.2);
+          return;
+        }
+        if(offer){offer=null;paintDraw();return}          // 自己再按一次 → 收回
+        offer={p,until:rt.clock+OFFER};sfx.tap();paintDraw();
+        if(Duo.isAI(1-p))ai2.schedule(()=>{
+          if(!offer||offer.p!==p||g.over)return;
+          const c=st.col[1-p];
+          if(c<0||material(st.b,c)<=3){Duo.flash(dbtn[1-p]);pressDraw(1-p,true)}   // 電腦沒有領先 → 同意
+          else{offer=null;refuse=rt.clock+2;paintDraw()}                            // 電腦領先 → 不同意
+        },1.2);
+      }
+      dbtn.forEach((b,p)=>b.addEventListener('click',()=>pressDraw(p)));
+
       // 悔棋：跟電腦下的時候，會一路退回到輪到你的時候
       function undo(){
         if(!hist.length||g.over||Duo.bothAI())return;
-        ai.cancel();
+        ai.cancel();ai2.cancel();offer=null;
         st=JSON.parse(hist.pop());
         while(hist.length&&Duo.isAI(st.turn))st=JSON.parse(hist.pop());
         sel=-1;render();maybeAI();
       }
       ui.undo.addEventListener('click',undo);
-      render();maybeAI();
+      render();paintDraw();maybeAI();
 
-      return{key(c,e){if(isUndo(c,e)){undo();return true}}};
+      return{
+        // 每格畫面：提和超過時間就取消，並更新按鈕上的倒數
+        frame(){if(offer&&rt.clock>=offer.until)offer=null;paintDraw()},
+        key(c,e){if(isUndo(c,e)){undo();return true}}
+      };
     }
   });
 })(window.Duo);

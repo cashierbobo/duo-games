@@ -5,7 +5,7 @@ html.playing,html.playing body{overflow:hidden}
 /* 分割畫面：直拿時紅方在下、藍方在上；橫拿時紅方在左、藍方在右 */
 .split{position:absolute;inset:0;display:flex;flex-direction:column}
 .half{flex:1 1 0;position:relative;overflow:hidden;transition:background-color .15s,flex-grow .08s linear}
-.half.r{background:var(--red)}.half.b{background:var(--blue)}
+.half.r{background:var(--red);color:var(--red-ink)}.half.b{background:var(--blue);color:var(--blue-ink)}
 .split>.b{order:0}.split>.mid{order:1}.split>.r{order:2}
 .inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:16px;text-align:center}
 /* 手機直拿時，上半邊的字轉 180 度給對面的人看 */
@@ -29,7 +29,8 @@ html.playing,html.playing body{overflow:hidden}
 .half[data-m=go]{background:var(--yel);color:var(--night)}
 .half.r[data-m=wait],.half.r[data-m=go]{box-shadow:inset 0 0 0 10px var(--red)}
 .half.b[data-m=wait],.half.b[data-m=go]{box-shadow:inset 0 0 0 10px var(--blue)}
-.half.r[data-m=bad]{background:#7a2123}.half.b[data-m=bad]{background:#163a70}
+.half.r[data-m=bad]{background:var(--red-dd)}.half.b[data-m=bad]{background:var(--blue-dd)}
+.half[data-m=wait],.half[data-m=bad],.half[data-m=idle]{color:#fff}
 .half[data-m=ok] .msg{opacity:.8}
 .half[data-m=good] .msg,.half[data-m=good] .score{animation:pop .4s}
 @keyframes pop{0%{transform:scale(.6)}65%{transform:scale(1.15)}100%{transform:scale(1)}}
@@ -42,7 +43,7 @@ html.playing,html.playing body{overflow:hidden}
 /* 結算畫面 */
 .result{position:absolute;inset:0;z-index:10;animation:fade .3s}
 @keyframes fade{from{opacity:0}}
-.result .half.lost{background:#2b2620}.result .half.draw{background:#3d362d}
+.result .half.lost{background:#2b2620;color:#fff}.result .half.draw{background:#3d362d;color:#fff}
 .result .big{font:900 clamp(40px,10vmin,84px)/1.05 var(--f)}
 .result .mid{padding:12px;gap:10px;flex-wrap:wrap}
 @media (orientation:landscape){.result .mid{flex-direction:column;padding:14px}}

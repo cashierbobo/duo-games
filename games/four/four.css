@@ -1,6 +1,6 @@
 /* 四子棋：棋盤與棋子（版面和「輪到誰」在 css/board.css） */
-.c4pre .r,.disc.r{background:radial-gradient(circle at 36% 32%,#ff8d8f,var(--red) 55%,#a3252a)}
-.c4pre .b,.disc.b{background:radial-gradient(circle at 36% 32%,#7fb0ff,var(--blue) 55%,#16489a)}
+.c4pre .r,.disc.r{background:radial-gradient(circle at 36% 32%,var(--red-lt),var(--red) 55%,var(--red-dk))}
+.c4pre .b,.disc.b{background:radial-gradient(circle at 36% 32%,var(--blue-lt),var(--blue) 55%,var(--blue-dk))}
 
 /* 棋盤大小：不超過螢幕寬，也不超過扣掉上下文字後的高度 */
 .c4wrap{--g:clamp(4px,1.3vmin,10px);width:min(96vw,680px,calc((100vh - 150px)*1.12));width:min(96vw,680px,calc((100dvh - 150px)*1.12))}

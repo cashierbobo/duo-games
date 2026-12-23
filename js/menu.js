@@ -31,7 +31,21 @@
     menu.querySelectorAll('[data-ai]').forEach(b=>b.setAttribute('aria-pressed',String(Duo.isAI(+b.dataset.ai)===(b.dataset.v==='1'))));
     menu.querySelectorAll('[data-lv]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.lv===Duo.level())));
     $('#lvl').hidden=!Duo.anyAI();
+    paintColors();
   }
+
+  // 顏色：色塊裡的選色器、兩邊太像的警告、「恢復紅藍色」只在改過顏色時出現
+  function paintColors(){
+    [0,1].forEach(i=>{const c=$('#c'+i),v=Duo.pcol(i).base;if(c.value!==v)c.value=v});
+    $('#warn').hidden=!Duo.colorsClose();
+    $('#rcol').hidden=Duo.pcol(0).base===Duo.DEFAULT_COLORS[0]&&Duo.pcol(1).base===Duo.DEFAULT_COLORS[1];
+  }
+  [0,1].forEach(i=>{
+    const c=$('#c'+i);
+    // 一邊拖選色器，畫面一邊跟著變
+    c.addEventListener('input',()=>{S.colors=S.colors||Duo.DEFAULT_COLORS.slice();S.colors[i]=c.value;Duo.applyColors();Duo.save();paintColors()});
+  });
+  $('#rcol').addEventListener('click',()=>{S.colors=Duo.DEFAULT_COLORS.slice();Duo.applyColors();Duo.save();paintColors()});
 
   // 切換某一方是玩家還是電腦
   menu.addEventListener('click',e=>{

@@ -15,7 +15,7 @@
     make(el,g){
       const sec=ri(1,100);   // 密碼
       // 可以猜的範圍是 lo+1 ～ hi-1
-      let lo=0,hi=101,turn=whoFirst('guess'),typed='',last=`${raw(turn)} 先猜`;
+      let lo=0,hi=101,turn=whoFirst('guess'),typed='',last='';   // last：上一次猜了什麼（給兩邊看）
       const ai=Duo.aiTimer();
 
       // 兩半各有一組數字鍵盤，只有輪到的人能按
@@ -27,8 +27,10 @@
         [0,1].forEach(p=>{
           H[p].dataset.m=p===turn?'':'idle';
           gr(p,`${lo+1} ～ ${hi-1}`);
-          gs(p,last+(hi-lo===2&&p===turn?'・只剩一個數字了…':''));
-          gt(p,p===turn?(typed||'＿'):'等對方猜');
+          // 輪到的人：「輪到你猜」；另一邊：「請等待對方」
+          const lead=last?last+'・':'';
+          gs(p,p===turn?lead+(hi-lo===2?'只剩一個數字了…':last?'輪到你猜':'輪到你先猜'):lead+(Duo.isAI(turn)?'電腦在想…':'對方在猜'));
+          gt(p,p===turn?(typed||'＿'):(Duo.isAI(turn)?'請等待電腦':'請等待對方'));
         });
       }
 

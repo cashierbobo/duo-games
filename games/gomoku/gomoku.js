@@ -4,8 +4,9 @@
   const N=15,STAR=[3,7,11],DIR4=[[1,0],[0,1],[1,1],[1,-1]];
   const xy=i=>[i%N,Math.floor(i/N)];
 
-  // 紅、藍棋子的立體漸層
-  const STONES='<defs><radialGradient id="sr" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ff9a9c"/><stop offset=".5" stop-color="#e5383b"/><stop offset="1" stop-color="#9e2326"/></radialGradient><radialGradient id="sb" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#8dbaff"/><stop offset=".5" stop-color="#1f6fe0"/><stop offset="1" stop-color="#123f86"/></radialGradient></defs>';
+  // 紅方、藍方棋子的立體漸層（顏色跟著玩家選的顏色）
+  const grad=(id,n)=>`<radialGradient id="${id}" cx=".35" cy=".3" r=".75"><stop offset="0" style="stop-color:var(--${n}-lt)"/><stop offset=".5" style="stop-color:var(--${n})"/><stop offset="1" style="stop-color:var(--${n}-dk)"/></radialGradient>`;
+  const STONES=`<defs>${grad('sr','red')}${grad('sb','blue')}</defs>`;
 
   /* ---------- 電腦：替每個空點打分數，挑最高分 ---------- */
   // 下了之後這條線有 n 顆連在一起、兩端有幾端是空的（open）
@@ -92,7 +93,8 @@
           return `<circle cx="${x}" cy="${y}" r=".45" fill="url(#s${v?'b':'r'})"${win&&win.includes(i)?' class="w"':''}/>`;
         }).join('')+(st.last>=0?`<circle cx="${xy(st.last)[0]}" cy="${xy(st.last)[1]}" r=".12" fill="#fff"/>`:'');
         showGhost();
-        ui.banner(turnTxt(st.turn,ghost>=0&&touch?'<small>再點一次同一點確定</small>':''));
+        // 「再點一次」只給正在下的人看
+        ui.turn(st.turn,{act:'輪到你下棋',small:q=>q===st.turn&&ghost>=0&&touch?'再點一次同一點確定':''});
         ui.undo.disabled=!hist.length||Duo.bothAI();
       }
 

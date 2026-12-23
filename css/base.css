@@ -1,7 +1,10 @@
 /* 主題色、字型與全站共用設定 */
 :root{
   --f:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
-  --red:#e5383b;--blue:#1f6fe0;--yel:#ffd23f;--night:#1b1712;
+  /* 紅方、藍方的顏色：這裡是預設值，js/core/colors.js 會換成玩家自己選的顏色 */
+  --red:#e5383b;--red-lt:#f4979a;--red-dk:#a02729;--red-dd:#731c1e;--red-ink:#fff;
+  --blue:#1f6fe0;--blue-lt:#8cb6ef;--blue-dk:#164e9d;--blue-dd:#103870;--blue-ink:#fff;
+  --yel:#ffd23f;--night:#1b1712;
   --bg:#ffd23f;--ink:#1b1712;--card:#fffaf0;--edge:#1b1712;
   color-scheme:light;
 }

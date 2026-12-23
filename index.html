@@ -41,26 +41,26 @@
       <ellipse cx="92" cy="166" rx="58" ry="8" fill="#000" opacity=".16"/>
       <ellipse cx="268" cy="166" rx="58" ry="8" fill="#000" opacity=".16"/>
       <g>
-        <ellipse cx="70" cy="155" rx="16" ry="9" fill="#9e2326"/><ellipse cx="114" cy="155" rx="16" ry="9" fill="#9e2326"/>
-        <circle cx="92" cy="96" r="60" fill="#b42a2d"/>
-        <g clip-path="url(#cR)"><circle cx="101" cy="86" r="58" fill="#e5383b"/></g>
+        <ellipse cx="70" cy="155" rx="16" ry="9" style="fill:var(--red-dd)"/><ellipse cx="114" cy="155" rx="16" ry="9" style="fill:var(--red-dd)"/>
+        <circle cx="92" cy="96" r="60" style="fill:var(--red-dk)"/>
+        <g clip-path="url(#cR)"><circle cx="101" cy="86" r="58" style="fill:var(--red)"/></g>
         <path d="M83 47A50 50 0 0 1 121 55" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".5"/>
         <ellipse cx="104" cy="88" rx="11" ry="13" fill="#fff"/><ellipse cx="132" cy="88" rx="11" ry="13" fill="#fff"/>
         <circle cx="109" cy="91" r="6" fill="#1b1712"/><circle cx="137" cy="91" r="6" fill="#1b1712"/>
         <path d="M92 69l22 7M124 76l21-8" stroke="#1b1712" stroke-width="5" stroke-linecap="round"/>
         <path d="M110 116q13 9 26 0" stroke="#1b1712" stroke-width="4.5" fill="none" stroke-linecap="round"/>
-        <ellipse cx="78" cy="112" rx="8" ry="5" fill="#ff8d8f" opacity=".7"/>
+        <ellipse cx="78" cy="112" rx="8" ry="5" style="fill:var(--red-lt)" opacity=".7"/>
       </g>
       <g transform="translate(360 0) scale(-1 1)">
-        <ellipse cx="70" cy="155" rx="16" ry="9" fill="#123f86"/><ellipse cx="114" cy="155" rx="16" ry="9" fill="#123f86"/>
-        <circle cx="92" cy="96" r="60" fill="#1650ad"/>
-        <g clip-path="url(#cR)"><circle cx="101" cy="86" r="58" fill="#1f6fe0"/></g>
+        <ellipse cx="70" cy="155" rx="16" ry="9" style="fill:var(--blue-dd)"/><ellipse cx="114" cy="155" rx="16" ry="9" style="fill:var(--blue-dd)"/>
+        <circle cx="92" cy="96" r="60" style="fill:var(--blue-dk)"/>
+        <g clip-path="url(#cR)"><circle cx="101" cy="86" r="58" style="fill:var(--blue)"/></g>
         <path d="M83 47A50 50 0 0 1 121 55" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".5"/>
         <ellipse cx="104" cy="88" rx="11" ry="13" fill="#fff"/><ellipse cx="132" cy="88" rx="11" ry="13" fill="#fff"/>
         <circle cx="109" cy="91" r="6" fill="#1b1712"/><circle cx="137" cy="91" r="6" fill="#1b1712"/>
         <path d="M92 69l22 7M124 76l21-8" stroke="#1b1712" stroke-width="5" stroke-linecap="round"/>
         <path d="M112 118q12-7 24 0" stroke="#1b1712" stroke-width="4.5" fill="none" stroke-linecap="round"/>
-        <ellipse cx="78" cy="112" rx="8" ry="5" fill="#8db8ff" opacity=".7"/>
+        <ellipse cx="78" cy="112" rx="8" ry="5" style="fill:var(--blue-lt)" opacity=".7"/>
       </g>
       <path d="M180 50V36M180 134v14M152 68l-10-8M208 68l10-8M152 116l-10 8M208 116l10 8" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
       <circle cx="180" cy="92" r="28" fill="currentColor"/>
@@ -68,23 +68,30 @@
     </svg>
   </header>
 
-  <!-- 名字、總比分，以及每一方由「玩家」還是「電腦」操作 -->
+  <!-- 名字、總比分；下面一排是顏色色塊，以及由「玩家」還是「電腦」操作 -->
   <div class="tally">
     <div class="side">
       <label class="pl r"><input id="n0" maxlength="8" value="紅方" aria-label="紅方名字" autocomplete="off"><b id="t0">0</b></label>
-      <div class="seg" role="group" aria-label="紅方由誰操作"><button data-ai="0" data-v="0">玩家</button><button data-ai="0" data-v="1">電腦</button></div>
+      <div class="ctl">
+        <label class="sw" title="換紅方的顏色"><input type="color" id="c0" value="#e5383b" aria-label="紅方的顏色"></label>
+        <div class="seg" role="group" aria-label="紅方由誰操作"><button data-ai="0" data-v="0">玩家</button><button data-ai="0" data-v="1">電腦</button></div>
+      </div>
     </div>
     <span class="vs" aria-hidden="true">:</span>
     <div class="side">
       <label class="pl b"><b id="t1">0</b><input id="n1" maxlength="8" value="藍方" aria-label="藍方名字" autocomplete="off"></label>
-      <div class="seg" role="group" aria-label="藍方由誰操作"><button data-ai="1" data-v="0">玩家</button><button data-ai="1" data-v="1">電腦</button></div>
+      <div class="ctl">
+        <div class="seg" role="group" aria-label="藍方由誰操作"><button data-ai="1" data-v="0">玩家</button><button data-ai="1" data-v="1">電腦</button></div>
+        <label class="sw" title="換藍方的顏色"><input type="color" id="c1" value="#1f6fe0" aria-label="藍方的顏色"></label>
+      </div>
     </div>
   </div>
   <div class="lvl" id="lvl" hidden>
     <span>電腦難度</span>
     <div class="seg" role="group" aria-label="電腦難度"><button data-lv="0">簡單</button><button data-lv="1">普通</button><button data-lv="2">困難</button></div>
   </div>
-  <p class="hint">點名字可以改成你們的名字・總比分會累計所有遊戲</p>
+  <p class="hint">點名字可以改名、點旁邊的色塊可以換顏色・總比分會累計所有遊戲</p>
+  <p class="warn" id="warn" hidden>兩邊的顏色太像了，玩的時候可能分不清楚</p>
 
   <!-- 遊戲依照自己的 group 放進對應的區塊 -->
   <h2 class="sec">比手速</h2>
@@ -96,6 +103,7 @@
     <button class="btn" id="snd" aria-pressed="false">音效：關</button>
     <button class="btn" id="fs">全螢幕</button>
     <button class="btn" id="reset">比分歸零</button>
+    <button class="btn" id="rcol">恢復紅藍色</button>
   </div>
   <ul class="tips">
     <li>手機：平放在桌上，兩人面對面坐，各自控制靠近自己的那半邊螢幕。</li>
@@ -112,6 +120,7 @@
 <!-- 1. 核心：順序不能換，後面的檔案會用到前面的 -->
 <script src="js/core/state.js"></script>
 <script src="js/core/util.js"></script>
+<script src="js/core/colors.js"></script>
 <script src="js/core/sound.js"></script>
 <script src="js/core/loop.js"></script>
 <script src="js/core/ui.js"></script>
