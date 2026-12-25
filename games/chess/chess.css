@@ -1,0 +1,25 @@
+/* 西洋棋：棋盤、棋子、可走位置、將軍提示、升變選單 */
+.chw{width:min(96vw,640px,calc(100vh - 290px));width:min(96vw,640px,calc(100dvh - 290px))}   /* 上下留空間給提示和按鈕 */
+.chb{display:grid;grid-template-columns:repeat(8,1fr);border:4px solid #000;border-radius:10px;overflow:hidden;cursor:pointer}
+.cs{position:relative;aspect-ratio:1;display:grid;place-items:center}
+.cs.lt{background:#f0d9b5}.cs.dk{background:#b58863}
+.cs.last{box-shadow:inset 0 0 0 100px rgba(255,214,64,.4)}
+.cs.sel{box-shadow:inset 0 0 0 100px rgba(80,200,120,.5)}
+.cs.mv::after{content:"";position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(27,23,18,.35)}
+.cs.cap::after{content:"";position:absolute;inset:5%;border-radius:50%;border:4px solid rgba(27,23,18,.42)}
+.cs.chk{background-image:radial-gradient(circle,#ff3b3b 0%,rgba(255,59,59,.55) 45%,transparent 72%)}
+
+/* 棋子：填玩家的顏色、深色描邊 */
+.cp{display:grid;place-items:center;width:100%;height:100%}
+.cp svg{width:86%;height:86%;overflow:visible}
+.cp .f{stroke:#1b1712;stroke-width:1.6;stroke-linejoin:round}
+.cp.r .f{fill:var(--red)}.cp.b .f{fill:var(--blue)}
+.cp .ey{fill:#1b1712}
+/* 手機直拿時，上方玩家的棋子轉 180 度（對面的人看是正的） */
+@media (orientation:portrait) and (pointer:coarse){.cp.o1 svg{transform:rotate(180deg)}}
+
+/* 升變選單 */
+.promo{position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:rgba(15,11,5,.55)}
+.pbox{display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:18px;background:#fffaf0;color:var(--night);border:3px solid var(--night);font-weight:900}
+.pbox button{width:60px;height:60px;padding:4px;border-radius:12px;border:2px solid var(--night);background:#f0d9b5}
+@media (orientation:portrait) and (pointer:coarse){.promo.o1 .pbox{transform:rotate(180deg)}}

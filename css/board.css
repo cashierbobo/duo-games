@@ -23,3 +23,16 @@
 /* 正方形棋盤容器：不超過螢幕寬，也不超過扣掉上下文字後的高度 */
 .sq{width:min(96vw,640px,calc(100vh - 175px));width:min(96vw,640px,calc(100dvh - 175px))}
 .sq svg{display:block;width:100%;height:auto;touch-action:none;cursor:pointer}
+
+/* 提和、認輸（Duo.duelButtons）：藍方的在上方、紅方的在下方（和悔棋鈕同一排） */
+.drawrow{display:flex;justify-content:center;gap:10px;min-height:44px}
+@media (orientation:portrait) and (pointer:coarse){.drawrow.top{transform:rotate(180deg)}}
+.drawrow .undo{position:static}
+.drawbtn,.resbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:3px solid var(--night);background:#fff;color:var(--night);font:900 16px/1 var(--f)}
+.drawbtn .dot{width:16px;height:16px}
+.drawbtn:disabled,.resbtn:disabled{opacity:.55}
+.drawbtn.wait{background:#d9d3c7}
+.drawbtn.ask,.resbtn.ask{background:var(--yel);animation:ask .6s infinite alternate}
+@keyframes ask{to{transform:scale(1.07)}}
+.bothai .drawbtn,.bothai .resbtn{visibility:hidden}
+.resbtn.ask{background:#ffb3a7}
